@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1F3A5F" />
+  <title>我的另一個人生：故事創作鷹架工作坊</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">📖</span>
+      <div>
+        <h1>我的另一個人生</h1>
+        <p class="subtitle">故事創作鷹架工作坊</p>
+      </div>
+    </div>
+    <div class="student-info">
+      <label>姓名<input id="stuName" type="text" placeholder="你的名字" autocomplete="off" /></label>
+      <label>班別<input id="stuClass" type="text" placeholder="例：6A" autocomplete="off" class="short" /></label>
+    </div>
+    <div class="top-actions">
+      <span id="saveStatus" class="save-status" aria-live="polite">已自動儲存</span>
+      <button class="btn ghost" data-action="snapshot" title="儲存快照">📸 <span>儲存快照</span></button>
+      <button class="btn ghost" data-action="open-history" title="版本歷史">🕒 <span>版本歷史</span></button>
+      <button class="btn ghost icon-only" data-action="open-settings" aria-label="設定">⚙️</button>
+    </div>
+  </header>
+
+  <nav class="stepper no-print" id="stepper" aria-label="寫作階段"></nav>
+
+  <main class="workspace" id="workspace">
+    <section class="pane pane-left" id="scaffold" aria-label="鷹架引導與靈感區"></section>
+
+    <section class="pane pane-right" aria-label="我的故事草稿與版本管理區">
+      <div class="draft-head">
+        <h2>✍️ 我的故事草稿</h2>
+        <div class="draft-meta">
+          <span id="totalCount" class="pill">0 字</span>
+        </div>
+      </div>
+      <div class="title-row">
+        <label for="storyTitle" class="sr-only">故事題目</label>
+        <input id="storyTitle" type="text" placeholder="故事題目（例：我的另一個人生）" />
+        <button class="mic-btn" data-action="mic" data-target="storyTitle" aria-label="語音輸入題目">🎤</button>
+      </div>
+      <div id="coreTags" class="core-tags"></div>
+      <div id="draftSections" class="draft-sections"></div>
+      <div class="draft-foot">
+        <button class="btn ghost" data-action="snapshot">📸 儲存快照</button>
+        <button class="btn ghost" data-action="open-history">🕒 版本歷史</button>
+        <button class="btn ghost" data-action="copy">📋 一鍵複製</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav no-print">
+    <button class="btn secondary big" data-action="prev" id="prevBtn">← 上一步</button>
+    <span id="stageLabel" class="stage-label"></span>
+    <button class="btn primary big" data-action="next" id="nextBtn">下一步 →</button>
+  </nav>
+
+  <!-- 版本歷史抽屜 -->
+  <div class="overlay" id="historyOverlay" data-action="close-history" hidden></div>
+  <aside class="drawer" id="historyDrawer" aria-label="版本歷史紀錄" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>🕒 版本歷史紀錄</h2>
+      <button class="btn ghost icon-only" data-action="close-history" aria-label="關閉">✕</button>
+    </div>
+    <p class="hint-text">每次進入下一階段或請小導師診斷時，系統會自動建立版本。點選版本可預覽內容。</p>
+    <div class="snap-row">
+      <input id="snapLabel" type="text" placeholder="快照名稱（可留空）" />
+      <button class="btn primary" data-action="snapshot-named">建立</button>
+    </div>
+    <ul id="versionList" class="version-list"></ul>
+    <div id="versionPreview" class="version-preview" hidden></div>
+  </aside>
+
+  <!-- 設定 -->
+  <div class="modal-wrap" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="drawer-head">
+        <h2 id="settingsTitle">⚙️ 設定</h2>
+        <button class="btn ghost icon-only" data-action="close-settings" aria-label="關閉">✕</button>
+      </div>
+      <fieldset>
+        <legend>🎤 語音輸入語言</legend>
+        <label class="radio"><input type="radio" name="voiceLang" value="zh-HK" /> 粵語（zh-HK）</label>
+        <label class="radio"><input type="radio" name="voiceLang" value="zh-TW" /> 國語／普通話（zh-TW）</label>
+      </fieldset>
+      <fieldset>
+        <legend>🤖 寫作小導師模式</legend>
+        <label class="radio"><input type="radio" name="aiMode" value="rule" /> 內建規則引擎（離線可用，預設）</label>
+        <label class="radio"><input type="radio" name="aiMode" value="gemini" /> Gemini（經 Netlify AI Gateway）</label>
+        <label class="radio"><input type="radio" name="aiMode" value="openai" /> OpenAI（經 Netlify AI Gateway）</label>
+        <p class="hint-text">AI 模式毋須輸入 API Key，由網站伺服器安全連接；若連線失敗，會自動改用內建規則引擎。</p>
+      </fieldset>
+      <fieldset>
+        <legend>🛡️ System Prompt（防代寫）</legend>
+        <p class="hint-text">以下核心規則由伺服器強制執行，不能刪除：小導師<strong>絕不代寫</strong>任何句子或段落，只提供提問、詞語、含「＿＿」的句型骨架及引導回饋。</p>
+        <label for="teacherPrompt" class="label-block">老師附加指示（可選）：</label>
+        <textarea id="teacherPrompt" rows="4" placeholder="例：請特別留意學生有否運用比喻修辭，並多讚美五感描寫。"></textarea>
+      </fieldset>
+      <fieldset>
+        <legend>🧹 重新開始</legend>
+        <button class="btn danger" data-action="reset-all">清除全部內容（會先自動備份一個版本）</button>
+      </fieldset>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="micStatus" class="mic-status" hidden>🎙️ 正在聆聽……請說話 <button class="btn small" data-action="mic-stop">停止</button></div>
+
+  <!-- 列印專用 -->
+  <div id="printArea" class="print-only"></div>
+
+  <script src="sentences.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
